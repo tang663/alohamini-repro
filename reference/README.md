@@ -24,10 +24,12 @@
 | `raspberrypi/simple_image_server.py` | pnwnw3 #131 | ZMQ 5556 极简图像服务（OpenCV 设备 6，REP 回 JPEG） |
 | `raspberrypi/pi_audio_io.py` | pnwnw3 #69 | 树莓派端 base64 文本 → espeak 管道 → aplay 播放 |
 
-## 待本机补齐（详见 docs/08-file-inventory.md）
+## 用户本机上传的完整源码包（`reference/packages/`）
 
-- `~/alohamini_ros2/src/my_robot_control/` 整个包；
-- `~/robot_agent/` 整个目录（尤其是最终版 `executor_ros.py`）；
-- `~/robot_agent_aliyun_独立目录/robot_agent_aliyun/` 整个目录（去掉 `.env`）；
-- 旧版 `alohamini-framework` 里改过的 `camera.py`、`cli.py`、`runtime/startup.py`（若已升级到新版原生 RealSense 则不需要）；
-- `~/Alohamini/ros2_ws/src/grasp/`、`best.pt`、标定结果文件（可选）。
+2026-12-18 收到并整理（剔除 `venv/`、`__pycache__/`、`.env`、数据集与权重）：
+
+- `packages/my_robot_control/` — 蓝方块抓取 ROS 2 功能包完整源码（最终 `move_lift_with_vision_5.py` 在这里）
+- `packages/robot_agent/` — DeepSeek 版语音最终代码（含完整 `executor_ros.py`）
+- `packages/robot_agent_aliyun/` — 阿里云百炼版语音最终代码（含 `aliyun_speech.py`、`修改说明.md`、`requirements.txt`）
+
+说明见 `packages/README.md`。仍未收到的可选文件见 `docs/08-file-inventory.md`。

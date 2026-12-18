@@ -1,0 +1,7 @@
+# robot_agent 语音交互依赖
+# 语音识别(Qwen3-ASR-Flash)、对话(通义千问)走 OpenAI 兼容接口
+openai>=1.30.0
+# 语音合成(CosyVoice) HTTP 调用
+requests>=2.25.0
+# ROS2 客户端（由 ROS2 环境自带，非 pip 安装）
+# rclpy

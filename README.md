@@ -49,7 +49,7 @@
 - 文档整理日期：2026-12-18。仓库内容按当日 `main` 分支核对（`alohamini-framework` 最新提交 `e0e5c20`，`lerobot_alohamini` `92b05d1`，`alohamini_ros2` `8bd733c`）。
 - 对话过程中的临时补丁（`camera.py`、`cli.py`、`startup.py`、`my_robot_control`、`robot_agent`、`grasp_moveit_right.py` 等）**不在上游仓库里**，需要按本手册手工应用或直接使用 `reference/` 的版本。
   - 2026-12-18 复核：当前 `alohamini-framework` 已原生支持 D435i（`--cameras forward_d435i --realsense-serial <SN>`、`--realsense-depth`），新版本不需要再手工改 `camera.py`；旧版本的改法见 06。
-  - 文件逐一核对结果见 [docs/08-file-inventory.md](docs/08-file-inventory.md)。
+  - 文件逐一核对结果见 [docs/08-file-inventory.md](docs/08-file-inventory.md)；用户本机上传的三个完整源码包已整理到 `reference/packages/`（`my_robot_control`、`robot_agent`、`robot_agent_aliyun`）。
 - 飞镖抓取的 MoveIt `-4`（IK 无解）与夹爪控制在该对话结束时仍未最终收敛，`reference/dart/` 同时保留了两个版本的抓取脚本，手册里写明了各自适用条件。
 
 ## 安全须知
