@@ -6,6 +6,7 @@
 
 ## 1. 前置条件
 
+- **硬件**：RealSense 摄像头 D435i（USB 接树莓派），原机 RGB 摄像头不参与本任务；不需要麦克风；
 - 树莓派 `alohamini_host` 环境（`alohamini-framework` 安装完成）；
 - 树莓派已装 `pyrealsense2`、`ultralytics`、`opencv-python`、`pyzmq`；
 - YOLO 权重 `best.pt`（自己训练的飞镖数据集，放在 `~/Alohamini/detection/best.pt`）；

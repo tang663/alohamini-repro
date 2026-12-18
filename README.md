@@ -14,6 +14,14 @@
 | 语音控制（"举双手""拿酒瓶/方块"） | 同上，另外负责麦克风 `arecord` 与喇叭 `aplay` | `~/robot_agent`（DeepSeek 规划 → DSL → 子进程调视觉/举臂脚本） | [docs/05-voice-control.md](docs/05-voice-control.md) |
 | 飞镖自主抓取（RealSense + YOLO + 手眼 + MoveIt） | `AlohaMini/alohamini-framework` 的 `alohamini host`（改 `camera.py` 接 D435i）+ `detect_3d_realsense.py` | `alohamini-framework` 的 ROS 2 栈 + `grasp_moveit_right.py` | [docs/06-dart-grasp.md](docs/06-dart-grasp.md) |
 
+**硬件需求**
+
+| 任务 | 摄像头 | 麦克风 |
+|---|---|---|
+| 蓝色方块抓取 | 只用原机 RGB 摄像头 | 不需要 |
+| 语音控制 | 原机 RGB 摄像头 | **外接麦克风**（接树莓派） |
+| 飞镖自主抓取 | **RealSense 摄像头（D435i）** | 不需要 |
+
 ## 目录
 
 - [docs/01-architecture.md](docs/01-architecture.md) — 硬件拓扑、两套栈的关系、端口与服务一览

@@ -4,6 +4,7 @@
 
 ## 1. 前置条件
 
+- **硬件**：只需原机 RGB 摄像头（不需要 RealSense，也不需要麦克风）；
 - 树莓派：`alohamini_host` 已启动；`simple_image_server.py` 已在 5556 提供图像；
 - PC：`alohamini_ros2` 已编译并启动 `hardware_execution.launch.py`（或新版的 `alohamini_bringup hardware.launch.py`）；`command_enable` 返回 `success=True`；
 - 终端环境：系统 Python 3.10 + `source /opt/ros/humble/setup.bash` + `unset PYTHONPATH` + `source ~/alohamini_ros2/install/setup.bash`；
