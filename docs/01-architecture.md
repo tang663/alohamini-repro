@@ -6,7 +6,7 @@
 |---|---|
 | 树莓派 5 | 跑 Host：独占舵机串口、升降轴、底盘、相机、麦克风/喇叭；提供 ZMQ 接口 |
 | PC（Ubuntu 22.04） | 跑 ROS 2 Humble、MoveIt、视觉算法、语音大模型；经局域网与树莓派相连 |
-| AlohaMini 2 Pro | 双臂各 6 关节 + 左右夹爪，1 个升降轴（`vertical_move`），差速移动底盘 |
+| AlohaMini 机型 | 蓝方块抓取与飞镖自主抓取在 **AlohaMini 2 Pro**；语音控制在 **AlohaMini 2edu**（Host 分别用 `--robot_model alohamini2pro` / `alohamini2edu`）。双臂各 6 关节 + 左右夹爪，1 个升降轴（`vertical_move`），差速移动底盘 |
 | 相机 | 蓝色方块抓取与语音控制只用**原机 RGB 摄像头**（对话里是 `/dev/video6`）；飞镖自主抓取用 **RealSense 摄像头 D435i**（序列号以 SDK 返回为准），不用原机 RGB 摄像头 |
 | 麦克风 / 喇叭 | 语音控制需要**一个外接麦克风**接在树莓派上（另有喇叭用于播报）；蓝方块与飞镖任务不需要麦克风。PC 通过 SSH 调 `arecord` / `aplay` 使用 |
 

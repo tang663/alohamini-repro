@@ -1,6 +1,12 @@
-# 05 语音控制（栈 A：robot_agent + 树莓派远程音频）
+# 05 语音控制（栈 A：robot_agent + 树莓派远程音频，AlohaMini 2edu）
 
-目标：对机器人说“举双手”“拿酒瓶”“拿蓝色方块”，系统完成 **远程录音 → 语音识别 → DeepSeek 生成 DSL → 校验 → 调用动作脚本 → 语音播报**。
+目标：对机器人说“举双手”“拿酒瓶”“拿蓝色方块”，系统完成 **远程录音 → 语音识别 → 规划 → 校验 → 调用动作脚本 → 语音播报**。
+
+**机型**：语音控制当时在 **AlohaMini 2edu** 上跑，Host 用 `--robot_model alohamini2edu`。若你的机器是 2 Pro，改用 `alohamini2pro`。
+
+**两个版本**：
+- **早期 DeepSeek 版**（本文 1–7 节，`~/robot_agent/`）：FunASR/Google STT + DeepSeek + edge-tts；
+- **最终跑通的阿里云百炼版**（第 8 节，`~/robot_agent_aliyun_独立目录/robot_agent_aliyun/`）：Qwen3-ASR-Flash + qwen-plus + CosyVoice，含关键词直连，完整流程见 `reference/voice/语音控制手臂抬起_完整流程.md`。
 
 ## 1. 组件与数据流
 
@@ -29,11 +35,11 @@
 | `voice_agent.py` | 主循环：录音 → 识别 → 规划 → 校验 → 执行 → 播报 | `reference/voice/voice_agent.py` |
 | `llm_planner.py` | DeepSeek Chat 规划器；`SYSTEM_PROMPT` 定义可用 DSL | `reference/voice/llm_planner.py` |
 | `dsl_validator.py` | DSL 结构校验（类型、必填字段、组合结构递归） | `reference/voice/dsl_validator.py` |
-| `executor_ros.py` | 把 DSL 分派到实际动作（子进程调脚本） | 对话中只给出片段，见下 |
+| `executor_ros.py` | 把 DSL 分派到实际动作（子进程调脚本） | `reference/voice/executor_ros.py`（早期完整版，缺 `PICK_BOTTLE`；需按本机最终版补） |
 | `remote_audio.py` | SSH 调树莓派 `arecord` 录音、`aplay` 播放 | `reference/voice/remote_audio.py` |
 | `raise_arms_action.py` | MoveIt 同时控制左右臂举到指定关节角 | `reference/voice/raise_arms_action.py` |
 | `move_lift_with_vision_5.py` | 方块识别 + 底盘对准 + 升降 + 右臂夹取 | `reference/voice/move_lift_with_vision_5.py` |
-| `pi_audio_io.py`（树莓派） | 树莓派端播放辅助脚本（被 `remote_audio.py` SSH 调用） | 对话中创建过，未完整收录 |
+| `pi_audio_io.py`（树莓派） | 树莓派端播放辅助脚本（被 `remote_audio.py` SSH 调用） | `reference/raspberrypi/pi_audio_io.py` |
 
 ## 2. 环境准备
 
@@ -138,3 +144,58 @@ python3 voice_agent.py
 | 播报/识别卡住 | `ALL_PROXY` 等代理影响外网访问（对话里出现过） | `unset ALL_PROXY http_proxy https_proxy` 后重试 |
 | 输入“拿酒瓶”识别失败 | 方块的视觉阈值是红色/蓝色版本不一致 | 按 04 的“颜色阈值”一节确认检测颜色与实物一致 |
 | 语音执行动作时 ROS 冲突/重复 shutdown | `voice_agent.py` 与子进程共享 ROS 上下文 | 保持 `voice_agent.py` 不启后台 spin，动作走子进程；或在 `executor_ros` 中只调 subprocess |
+
+## 8. 阿里云百炼版（最终在 2edu 上跑通的语音控制）
+
+完整原始文档：`reference/voice/语音控制手臂抬起_完整流程.md`（用户 2026-12-18 提供）。与 DeepSeek 版的主要差异：
+
+| 项 | 阿里云百炼版 |
+|---|---|
+| 程序目录 | `~/robot_agent_aliyun_独立目录/robot_agent_aliyun` |
+| ASR | Qwen3-ASR-Flash（OpenAI 兼容接口，本地 wav base64） |
+| LLM | qwen-plus（`https://dashscope.aliyuncs.com/compatible-mode/v1`） |
+| TTS | CosyVoice（`cosyvoice-v3-flash`，音色 `longanyang`，24000 Hz） |
+| Key | 目录下 `.env` 的 `DASHSCOPE_API_KEY`（不可外传；泄露后到百炼控制台删除重建） |
+| 代理 | `.env` 追加 `NO_PROXY=dashscope.aliyuncs.com,127.0.0.1,localhost`；终端先 `unset all_proxy ALL_PROXY` |
+| 触发词 | 举双手 / 举手 / 手臂抬起来 / 抬起手臂 / 手臂举起来 / 举起手臂 / raise arms（命中直接走 `RAISE_ARMS`，绕过 LLM） |
+
+**四终端启动（2edu，树莓派 IP 以 `192.168.43.42` 为例）**
+
+1. 树莓派：
+   ```bash
+   ssh pi5@192.168.43.42
+   cd lerobot_alohamini
+   conda activate lerobot_alohamini
+   python -m lerobot.robots.alohamini.alohamini_host --robot_model alohamini2edu
+   ```
+2. 上位机 MoveIt + RViz + bridge（**不要漏 `arm_mapping_dir`**，目录不存在 bridge 会启动即死）：
+   ```bash
+   source /opt/ros/humble/setup.bash
+   source ~/ros2_ws/install/setup.bash
+   ros2 launch alohamini_bringup hardware.launch.py host:=192.168.43.42 \
+     arm_mapping_dir:=~/.config/alohamini/192.168.43.42 \
+     enable_moveit:=true use_rviz:=true enable_cameras:=true
+   # 映射目录必须存在；没有就从旧 IP 复制：
+   # cp -r ~/.config/alohamini/192.168.8.121 ~/.config/alohamini/192.168.43.42
+   ```
+3. 使能：
+   ```bash
+   ros2 service call /alohamini_lerobot_bridge/command_enable std_srvs/srv/SetBool '{data: true}'
+   ```
+4. 语音助手：
+   ```bash
+   cd ~/robot_agent_aliyun_独立目录/robot_agent_aliyun
+   unset all_proxy ALL_PROXY
+   python3 voice_agent.py
+   ```
+
+**阿里云版排障要点**
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `command_enable` 一直 `waiting for service` | bridge 没活 | `ros2 daemon stop` 后重新 `ros2 node list` 确认；不会看缓存假象 |
+| `ValueError: arm_mapping_dir is not a directory` + `bridge_node: process has died` | 映射目录不存在 | 复制旧 IP 目录为当前 IP 同名目录后重启 launch |
+| 重复节点警告 / action 为空 | 残留多套 MoveIt | `pkill -9 -f hardware.launch; pkill -9 -f rviz2; pkill -9 -f robot_state_publisher; pkill -9 -f alohamini_camera; ros2 daemon stop` |
+| 图动实不动（RViz 动、真机不动） | bridge 死 / 未使能 / action 缺失 | 依次查 `ros2 node list | grep bridge` → `command_enable` → `ros2 action list` |
+| TTS `SSLEOFError` / `RemoteDisconnected` | 走了 `ALL_PROXY` 代理访问阿里云 | `unset all_proxy ALL_PROXY`；确认 `.env` 有 `NO_PROXY` 行 |
+| 日志 `code=-4` | 旧脚本把 `CONTROL_FAILED` 当成功打印 | 以真实机械臂动作是否发生为准；没动按“图动实不动”排查 |

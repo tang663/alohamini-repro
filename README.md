@@ -1,6 +1,6 @@
 # AlohaMini 复现手册（蓝方块抓取 / 语音控制 / 飞镖自主抓取）
 
-面向想在这台 AlohaMini 2 Pro（树莓派 5 + PC）上把三条任务线重新跑起来的人。
+面向想在这台 AlohaMini（蓝方块抓取与飞镖自主抓取在 2 Pro 上，语音控制当时在 2edu 上）上把三条任务线重新跑起来的人。
 内容来自 5 段 DeepSeek 对话记录和 3 个仓库的实际代码结构整理；**所有 IP、序列号、标定矩阵、关节角、像素目标都是当时现场的值，照搬前必须换成你自己的**。
 
 > 阅读顺序建议：`01 系统与仓库` → `02 环境搭建` → `03 标定` → 按任务看 `04 / 05 / 06` → 出问题查 `07`。
@@ -22,6 +22,8 @@
 | 语音控制 | 原机 RGB 摄像头 | **外接麦克风**（接树莓派） |
 | 飞镖自主抓取 | **RealSense 摄像头（D435i）** | 不需要 |
 
+**机型说明**：语音控制当时在 **AlohaMini 2edu** 上运行（Host 参数 `--robot_model alohamini2edu`）；蓝色方块抓取与飞镖自主抓取在 **AlohaMini 2 Pro** 上运行（`--robot_model alohamini2pro`）。如果机器型号不同，按实际型号替换参数。
+
 ## 目录
 
 - [docs/01-architecture.md](docs/01-architecture.md) — 硬件拓扑、两套栈的关系、端口与服务一览
@@ -31,6 +33,7 @@
 - [docs/05-voice-control.md](docs/05-voice-control.md) — 语音控制复现手册
 - [docs/06-dart-grasp.md](docs/06-dart-grasp.md) — 飞镖自主抓取复现手册
 - [docs/07-troubleshooting.md](docs/07-troubleshooting.md) — 排错手册（按报错关键字查）
+- [docs/08-file-inventory.md](docs/08-file-inventory.md) — 文件来源清单：哪些已找到、哪些需要从本机补齐
 - [reference/](reference/README.md) — 从对话导出的参考脚本清单
 
 ## 仓库来源
@@ -45,6 +48,8 @@
 
 - 文档整理日期：2026-12-18。仓库内容按当日 `main` 分支核对（`alohamini-framework` 最新提交 `e0e5c20`，`lerobot_alohamini` `92b05d1`，`alohamini_ros2` `8bd733c`）。
 - 对话过程中的临时补丁（`camera.py`、`cli.py`、`startup.py`、`my_robot_control`、`robot_agent`、`grasp_moveit_right.py` 等）**不在上游仓库里**，需要按本手册手工应用或直接使用 `reference/` 的版本。
+  - 2026-12-18 复核：当前 `alohamini-framework` 已原生支持 D435i（`--cameras forward_d435i --realsense-serial <SN>`、`--realsense-depth`），新版本不需要再手工改 `camera.py`；旧版本的改法见 06。
+  - 文件逐一核对结果见 [docs/08-file-inventory.md](docs/08-file-inventory.md)。
 - 飞镖抓取的 MoveIt `-4`（IK 无解）与夹爪控制在该对话结束时仍未最终收敛，`reference/dart/` 同时保留了两个版本的抓取脚本，手册里写明了各自适用条件。
 
 ## 安全须知

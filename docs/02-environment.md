@@ -64,6 +64,8 @@ pip install -e .
 
 ### 2.1 RealSense D435i 在树莓派上的安装（栈 B 需要）
 
+> 2026-12-18 复核：当前 `alohamini-framework` 已原生集成 D435i（`alohamini/hardware/realsense.py` 与 `camera.py` 里的 `realsense_serial` 支持），Host 直接加 `--cameras forward_d435i --realsense-serial <SDK序列号>`、按需加 `--realsense-depth` 即可，**不需要再按下面 06 的手工改码步骤**。下面内容保留给使用 2026-11 旧版本的情况。
+
 PyPI 的 `pyrealsense2` 轮子主要面向 x86，树莓派 ARM 上直接 `pip install pyrealsense2` 会失败。对话里可行的路线：
 
 1. **Ubuntu 22.04 虚拟环境**（对话里的树莓派实际是 Ubuntu 22.04，非 Raspberry Pi OS）：
@@ -160,7 +162,10 @@ ros2 service call /alohamini_lerobot_bridge/command_enable std_srvs/srv/SetBool 
 ```bash
 conda activate lerobot_alohamini
 cd ~/lerobot_alohamini
-python -m lerobot.robots.alohamini.alohamini_host --robot_model alohamini2pro
+# 语音控制（AlohaMini 2edu）
+python -m lerobot.robots.alohamini.alohamini_host --robot_model alohamini2edu
+# 蓝色方块抓取（AlohaMini 2 Pro）
+# python -m lerobot.robots.alohamini.alohamini_host --robot_model alohamini2pro
 ```
 
 等日志出现 `Lift axis homed to 0mm` 且不再刷错，再启动图像服务（如果 PC 脚本需要 5556）：
