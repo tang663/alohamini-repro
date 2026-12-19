@@ -36,7 +36,7 @@ echo "CONDA=$CONDA_DEFAULT_ENV"; which python3; python3 --version; echo "PYTHONP
 
 | 关键字 | 原因 | 处理 |
 |---|---|---|
-| 错误码 `-4`（`FAILURE`） | 目标姿态过死导致 IK 无解；目标点超出臂展；碰撞（含 `right_gripper` 组） | 放宽姿态容差（0.3 rad 级别）或不设姿态约束；去掉 `MIN_SAFE_Z` 以下的目标；夹爪不要和手臂同时进 `/move_action`，改用 `/right_gripper_controller/gripper_cmd` 或分开调用 |
+| 错误码 `-4`（`FAILURE`）或 `99999` | 竖直姿态角度限制大导致 IK 无解/规划失败；目标点超出竖直可达半径；碰撞 | 姿态容差用 0.3 rad 级别并确认目标在竖直可达半径 0.28 m 内（**飞镖必须放在靠近机器人本体的桌面位置**）；抓取下限用 `EMERGENCY_MIN_TCP_Z=0.0655`；夹爪仍走 `right_gripper` 组（候选角度回退），不要改走 `/right_gripper_controller/gripper_cmd` |
 | 错误码 `-1`/`-31` 等非 1 | 规划或执行失败 | 看 `move_group` 日志；先悬停点再目标点分步规划，减小单步跨度 |
 | `Skipping invalid start state (invalid bounds)` / `joint ... outside bounds` | 关节当前角超出 URDF limit（如左 `shoulder_lift` 0.0307 > 0.0184） | 手动/零位校准把关节移回范围；RViz `Start State → Update`；或临时勾选 `Allow initial state outside bounds`（不推荐长期） |
 | `Unable to sample any valid states` | 起始状态越界或目标不可达 | 同上 |
