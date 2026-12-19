@@ -50,7 +50,7 @@
 - 对话过程中的临时补丁（`camera.py`、`cli.py`、`startup.py`、`my_robot_control`、`robot_agent`、`grasp_moveit_right.py` 等）**不在上游仓库里**，需要按本手册手工应用或直接使用 `reference/` 的版本。
   - 2026-12-18 复核：当前 `alohamini-framework` 已原生支持 D435i（`--cameras forward_d435i --realsense-serial <SN>`、`--realsense-depth`），新版本不需要再手工改 `camera.py`；旧版本的改法见 06。
   - 文件逐一核对结果见 [docs/08-file-inventory.md](docs/08-file-inventory.md)；用户本机上传的三个完整源码包已整理到 `reference/packages/`（`my_robot_control`、`robot_agent`、`robot_agent_aliyun`）。
-- 飞镖抓取已在实机调通竖直抓取、预抓取 5 cm + 垂直下落、夹爪开合与桌面防撞；`reference/dart/grasp_moveit_right.py` 为最终主用版（`OFFSET_X=0.07`、`OFFSET_Y=0.04`、`GRASP_TCP_Z=0.070`），细节与剩余标定项见 `docs/06-dart-grasp.md`。
+- 飞镖抓取已在实机调通竖直抓取、预抓取 5 cm + 垂直下落、夹爪开合与桌面防撞；`reference/dart/grasp_moveit_right.py` 为最终主用版（`OFFSET_X=0.07`、`OFFSET_Y=0.04`、`GRASP_TCP_Z=0.070`）。注意竖直抓取的角度限制较大（姿态容差约 17°、可达半径约 0.28 m），**飞镖必须放在靠近机器人本体的桌面位置**，细节与剩余标定项见 `docs/06-dart-grasp.md`。
 
 ## 安全须知
 
