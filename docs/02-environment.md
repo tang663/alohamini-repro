@@ -179,19 +179,29 @@ python3 ~/simple_image_server.py
 
 ## 4. PC：alohamini-framework 的 ROS 2 栈（栈 B：飞镖）
 
-对话中 PC 的 framework 目录类似 `~/Alohamini`，ROS 2 工作空间在 `~/Alohamini/ros2_ws`（`alohamini_bringup`、`alohamini_bridge` 等由 framework 提供）。整体按 `alohamini-framework/docs/zh-CN/ros2.md`：
+PC 的 framework 目录在 `~/Alohamini`，ROS 2 工作空间安装目录在 `~/Alohamini/ros2/install`。**PC 端必须先退出所有 conda 环境**，再用系统 ROS 2 Humble（不要 `conda activate alohamini`）：
 
 ```bash
-# PC 终端
-conda activate alohamini
+# PC 终端 1：启动 launch
+conda deactivate
+conda deactivate
 source /opt/ros/humble/setup.bash
-unset PYTHONPATH
 source ~/Alohamini/ros2/install/setup.bash
-ros2 launch alohamini_bringup hardware.launch.py host:=<PI_IP> robot_model:=alohamini2pro
+ros2 launch alohamini_bringup hardware.launch.py \
+  host:=<PI_IP> \
+  robot_model:=alohamini2pro \
+  enable_moveit:=true \
+  use_rviz:=true
 
-# 另一终端：确认模型姿态与实物一致后使能
+# PC 终端 2：确认 RViz 姿态与实物一致后使能
+conda deactivate
+conda deactivate
+source /opt/ros/humble/setup.bash
+source ~/Alohamini/ros2/install/setup.bash
 ros2 service call /alohamini_bridge/command_enable std_srvs/srv/SetBool '{data: true}'
 ```
+
+> 服务名以你当前安装为准：实机用到的是 `/alohamini_bridge/command_enable`；部分上游版本是 `/alohamini_lerobot_bridge/command_enable`，用 `ros2 service list | grep command_enable` 核对。
 
 **编译（如改了 bridge 等源码）**：
 
@@ -212,11 +222,11 @@ pip install ros-ament-package catkin_pkg      # 视报错补装；注意装进�
 
 ```bash
 conda activate alohamini_host
-cd ~/Alohamini                # framework 安装目录
-alohamini host --robot_model alohamini2pro --cameras forward
+cd ~/Alohamini
+alohamini host --robot_model alohamini2pro
 ```
 
-- `--cameras forward` 表示只开前视相机；不接相机时写 `--cameras`（不带值）。
+- 飞镖任务中 RealSense D435i 由树莓派检测脚本 `detect_3d_realsense.py` 独占打开，Host 不要再加 `--cameras forward`。
 - 等 `Lift axis homed to 0mm` 与 `Waiting for commands...`，再在 PC 启动 launch。
 - **两端 Git 提交一致**：PC 和树莓派都 `git rev-parse --short HEAD`，不一致就同步（对话中统一切到 `786f11d10cc8`）。
 
